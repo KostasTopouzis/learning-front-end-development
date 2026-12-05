@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Glossary</title>
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+  dl { margin: 0; }
+  dt { font-weight: 600; margin-top: 1.4rem; }
+  dd { margin: .2rem 0 0; }
+  dd .avoid { display: block; font-size: .82rem; color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<main class="page">
+
+<nav class="crumbs"><a href="../index.html">Course</a> · Reference</nav>
+
+<h1>Glossary</h1>
+<p class="subtitle">The canonical words of this course. A term is added only once you've shown you can use it.</p>
+
+<h2>CSS layout</h2>
+<dl>
+  <dt>Layout algorithm</dt>
+  <dd>The set of rules (Flow, Flexbox, Grid, Positioned…) that decides what a box's CSS properties mean. A parent's <code>display</code> picks it for the children; the element's own <code>position</code> can take it out.
+    <span class="avoid">Avoid: layout mode, formatting context (spec terms for the same idea)</span></dd>
+
+  <dt>Flow</dt>
+  <dd>The default layout algorithm. It stacks block boxes vertically and lines up inline boxes like text.
+    <span class="avoid">Avoid: normal flow, “the inline algorithm” (there isn't one)</span></dd>
+
+  <dt>Block box / Inline box</dt>
+  <dd>The two kinds of box Flow handles. A block box starts on a new line and respects <code>width</code>. An inline box flows within a line like a word; <code>width</code> and vertical padding don't affect the line's layout.
+    <span class="avoid">Avoid: block element / inline element (an element's box type can change with <code>display</code>)</span></dd>
+
+  <dt>Inline-block</dt>
+  <dd>A box that sits in a line like an inline box but sizes like a block box, so <code>width</code> and vertical padding take effect.</dd>
+
+  <dt>Flex item</dt>
+  <dd>A <em>direct</em> child of a flex container. It's laid out by Flexbox whatever its own <code>display</code> says. Its own children are laid out by its inner display (usually Flow).</dd>
+</dl>
+
+<p style="font-size:.85rem;margin-top:2rem">From <a href="../lessons/0001-css-layout-algorithms.html">Lesson 0001</a> and the Filter experiment.</p>
+
+</main>
+</body>
+</html>

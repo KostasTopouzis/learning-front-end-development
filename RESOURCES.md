@@ -20,6 +20,14 @@
 - [Tailwind docs: Preflight](https://tailwindcss.com/docs/preflight)
   The base reset Tailwind injects. Use for: explaining why a CSS behaviour differs in Tailwind projects.
 
+### Sizing
+- [Article: "Intrinsic Sizing in CSS" by Ahmad Shadeed](https://ishadeed.com/article/intrinsic-sizing-in-css/)
+  min-content / max-content / fit-content with real UI cases. Use for: content-driven sizing.
+- [Flexbox spec §4.5: Automatic minimum size of flex items](https://www.w3.org/TR/css-flexbox-1/#min-size-auto)
+  The authoritative rule behind `min-width: auto`. Use for: flex items that won't shrink.
+- [MDN: Replaced elements](https://developer.mozilla.org/en-US/docs/Glossary/Replaced_elements)
+  Elements whose content comes from outside CSS (img, video, iframe). Use for: image sizing behaviour.
+
 ### Images & performance
 - [web.dev: Learn Images (Mat Marquis)](https://web.dev/learn/images/)
   The most thorough course on responsive images (`srcset`, `sizes`, `<picture>`, formats). Use for: P1 image handling.

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intrinsic Sizing Reference</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+<nav class="crumbs"><a href="../index.html">Course</a> · Reference</nav>
+
+<h1>Intrinsic Sizing</h1>
+<p class="subtitle">Extrinsic: the container decides. Intrinsic: the content decides.</p>
+
+<h2>Keywords</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>CSS</th><th>Tailwind</th><th>Width equals</th><th>Use for</th></tr></thead>
+  <tbody>
+    <tr><td><code>min-content</code></td><td><code>w-min</code></td><td>Longest unbreakable piece</td><td>Rarely directly; it's the floor flex items respect</td></tr>
+    <tr><td><code>max-content</code></td><td><code>w-max</code></td><td>Everything on one line (may overflow)</td><td>Things that must never wrap: tags, nav links</td></tr>
+    <tr><td><code>fit-content</code></td><td><code>w-fit</code></td><td><code>min(max-content, max(min-content, available))</code></td><td>Headings with matching underline/background, buttons, badges</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Defaults by algorithm</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Box</th><th>Default width</th></tr></thead>
+  <tbody>
+    <tr><td>Flow block box</td><td>Stretch to fill the container (extrinsic)</td></tr>
+    <tr><td><code>inline-block</code>, absolute, float</td><td>fit-content</td></tr>
+    <tr><td>Flex item</td><td>Starts at its content size; grows only with <code>grow</code>; shrinks, but not below min-content (<code>min-width: auto</code>)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Patterns</h2>
+
+<h3>Main column that can shrink</h3>
+<pre>&lt;div class="flex gap-2"&gt;
+  &lt;aside class="w-20 shrink-0"&gt;…&lt;/aside&gt;
+  &lt;div class="min-w-0 grow"&gt;&lt;p class="truncate"&gt;…&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;</pre>
+
+<h3>Two separate overflow problems</h3>
+<ol>
+  <li><strong>Box won't shrink</strong> → <code>min-w-0</code> (or <code>overflow-hidden</code>) on the flex item</li>
+  <li><strong>Text won't break</strong> → <code>wrap-anywhere</code> / <code>[overflow-wrap:anywhere]</code>, or <code>truncate</code></li>
+</ol>
+
+<h3>Heading that hugs its text</h3>
+<pre>&lt;h1 class="w-fit border-b-4 border-indigo-400"&gt;Brand&lt;/h1&gt;</pre>
+
+<h3>Uneven-height flex items</h3>
+<pre>&lt;ul class="flex items-center gap-2"&gt;   &lt;!-- default is stretch --&gt;</pre>
+
+<h2>Sources</h2>
+<ul>
+  <li><a href="https://ishadeed.com/article/intrinsic-sizing-in-css/">Shadeed: Intrinsic Sizing in CSS</a></li>
+  <li><a href="https://www.w3.org/TR/css-flexbox-1/#min-size-auto">Flexbox spec: Automatic minimum size</a></li>
+  <li><a href="https://developer.mozilla.org/en-US/docs/Glossary/Intrinsic_Size">MDN: Intrinsic size</a></li>
+</ul>
+<p style="font-size:.85rem">Taught in <a href="../lessons/0002-intrinsic-sizing.html">Lesson 0002</a>.</p>
+
+</main>
+</body>
+</html>

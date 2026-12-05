@@ -13,9 +13,12 @@
 - Pain points to cover early: image handling, responsiveness, testing.
 - Interested in all of: performance, testing, architecture/state, a11y, animation, design systems. Fold these into the portfolio pieces; don't run separate tracks.
 - Teach the production tools as they are needed: ESLint/Prettier/Lighthouse in P1, then Storybook/Vitest/Playwright/CI in P2.
-- Glossary (`reference/glossary.html`) is not created yet. Add terms only once the user has shown they understand them.
+- Glossary (`reference/glossary.html`): add terms only once the user has shown they understand them. Lessons must use its terms.
 
 - 2026-11-23: User mixed up the parent's display (which picks the algorithm) with the child's outer display (block vs inline within Flow). They also tested `display: block` on a `<p>` and saw no change. Lesson 0001 now has an "extra rule for Flow" paragraph. Resolved the same day; see LR 0003. Still interleave one such question into Lesson 0002.
+
+- 2026-12-05: First homework came back strong (see LR 0004). Learns well from experimenting in their own code and writing up findings. Keep giving "experiment + write it up" portfolio steps. Glossary started (`reference/glossary.html`).
+- Waiting on: the user's choice of P1 subject. Lesson 0003 (responsive images) should use their real images and should open with "replaced elements" and natural size.
 
 ## Planned sequence (P1)
 1. 0001 CSS layout algorithms (mental model)

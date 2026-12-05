@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intrinsic Sizing</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+<nav class="crumbs"><a href="../index.html">Course</a> · P1 Responsive site · Lesson 0002</nav>
+
+<h1>Intrinsic Sizing</h1>
+<p class="subtitle">Why your nav shrank to fit its links, and why a long URL can break a mobile layout.</p>
+
+<div class="callout portfolio">
+  <span class="label">Why this, why now</span>
+  <p>In your Filter experiment, adding <code>flex</code> to <code>App</code> made the <code>&lt;nav&gt;</code> shrink to “only as much space as its content.” You'd found <strong>intrinsic sizing</strong> without the name for it. It's the main cause of P1's most common mobile bug: one long word, URL or price that pushes the whole page sideways at 320px. This lesson takes about 25 minutes.</p>
+</div>
+
+<p class="thesis">Every box can be sized from the <strong>outside</strong> (its container decides) or from the <strong>inside</strong> (its content decides). Each layout algorithm picks a default.</p>
+
+<h2>Extrinsic vs intrinsic</h2>
+<p><strong>Extrinsic</strong> sizes come from outside the content. Examples are <code>width: 300px</code>, <code>width: 50%</code>, and a Flow block box stretching to fill its container. <strong>Intrinsic</strong> sizes come from the content itself, such as how long the text is or how wide the image is.<span class="sidenote">The spec is titled <a href="https://www.w3.org/TR/css-sizing-3/">“CSS Box Sizing Module”</a>, formerly “Intrinsic &amp; Extrinsic Sizing”. MDN: <a href="https://developer.mozilla.org/en-US/docs/Glossary/Intrinsic_Size">Intrinsic size</a>.</span></p>
+
+<p>CSS gives you three keywords to ask for an intrinsic size directly:</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Keyword</th><th>Means</th><th>Tailwind</th></tr></thead>
+  <tbody>
+    <tr><td><code>min-content</code></td><td>As narrow as possible: break at every opportunity, so it's as wide as the <em>longest unbreakable piece</em> (a long word, a URL, an image)</td><td><code>w-min</code></td></tr>
+    <tr><td><code>max-content</code></td><td>As wide as the content wants: <em>no wrapping at all</em>, even if that overflows</td><td><code>w-max</code></td></tr>
+    <tr><td><code>fit-content</code></td><td>Uses the available space, but never goes below <code>min-content</code> or above <code>max-content</code></td><td><code>w-fit</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Predict each width before you click. The parent is 260px wide.<span class="sidenote">The fit-content formula is <code>min(max-content, max(min-content, available))</code>, i.e. a clamp. <a href="https://ishadeed.com/article/intrinsic-sizing-in-css/">Shadeed, “Intrinsic Sizing in CSS”</a>.</span></p>
+
+<div class="playground" data-playground data-measure="size:.box">
+<template data-html><div class="wrap"><h2 class="box">Intrinsic sizing decides how wide content wants to be</h2></div></template>
+<template data-preset="auto (stretch)">
+  .wrap { width: 260px; border: 2px dashed #999; }
+  .box {
+    width: auto;
+    margin: 0;
+    font-size: 18px;
+    background: #f4b8ad;
+  }
+</template>
+<template data-preset="min-content">
+  .wrap { width: 260px; border: 2px dashed #999; }
+  .box {
+    width: min-content;
+    margin: 0;
+    font-size: 18px;
+    background: #f4b8ad;
+  }
+</template>
+<template data-preset="max-content">
+  .wrap { width: 260px; border: 2px dashed #999; }
+  .box {
+    width: max-content;
+    margin: 0;
+    font-size: 18px;
+    background: #f4b8ad;
+  }
+</template>
+<template data-preset="fit-content">
+  .wrap { width: 260px; border: 2px dashed #999; }
+  .box {
+    width: fit-content;
+    margin: 0;
+    font-size: 18px;
+    background: #f4b8ad;
+  }
+</template>
+</div>
+
+<p>Now shorten the text inside the <code>.box</code> in your head, to just “Intrinsic”. <code>fit-content</code> would shrink to hug it, while <code>auto</code> would still fill 260px. That's why <code>w-fit</code> is the classic tool for a heading whose underline or background should match its text.</p>
+
+<h2>Who sizes intrinsically by default?</h2>
+<p>This is the link back to <a href="0001-css-layout-algorithms.html">Lesson 0001</a>: the algorithm decides the default.</p>
+<ul>
+  <li><strong>Flow, block box</strong>: extrinsic. It stretches to fill the container, which is why your <code>&lt;nav&gt;</code> was full-width.</li>
+  <li><strong>Flow, <code>inline-block</code></strong>, plus <strong>absolutely positioned</strong> and <strong>floated</strong> boxes: fit-content.</li>
+  <li><strong>Flex item</strong>: starts from its content. With no <code>width</code> or <code>flex-basis</code>, its starting size is its max-content width. It only fills the row if you add <code>grow</code>.<span class="sidenote">Your <code>grow-1</code> works in Tailwind v4 (<code>grow-&lt;number&gt;</code>). <code>grow</code> is the usual shorthand for <code>flex-grow: 1</code>.</span></li>
+</ul>
+
+<h2>The minimum-size gotcha</h2>
+<p>Flex items can shrink (<code>flex-shrink: 1</code>), but by default <strong>not below their min-content width</strong>. The default <code>min-width</code> of a flex item is <code>auto</code>, and for flex items <code>auto</code> means “my min-content size.”<span class="sidenote"><a href="https://www.w3.org/TR/css-flexbox-1/#min-size-auto">Flexbox spec §4.5: Automatic minimum size</a>. Explainer: <a href="https://bigbinary.com/blog/understanding-the-automatic-minimum-size-of-flex-items">BigBinary, “Understanding the automatic minimum size of flex items”</a>.</span> So one long unbreakable word can hold a whole column open.</p>
+
+<p>Here a sidebar and main column share a 280px row. The main column contains a long URL.</p>
+
+<div class="playground" data-playground data-measure="size:.row; size:.main">
+<template data-html><div class="row"><aside class="side">Side</aside><div class="main"><p>Docs: https://example.com/a-very-long-url-without-any-spaces</p></div></div></template>
+<template data-preset="Default (bug)">
+  .row { display: flex; gap: 8px; width: 280px; border: 2px dashed #999; }
+  .side { width: 80px; flex-shrink: 0; background: #cfe3d2; }
+  .main { background: #f4b8ad; }
+  p { margin: 0; }
+</template>
+<template data-preset="min-width: 0">
+  .row { display: flex; gap: 8px; width: 280px; border: 2px dashed #999; }
+  .side { width: 80px; flex-shrink: 0; background: #cfe3d2; }
+  .main { background: #f4b8ad; min-width: 0; }
+  p { margin: 0; }
+</template>
+<template data-preset="min-width: 0 + wrap">
+  .row { display: flex; gap: 8px; width: 280px; border: 2px dashed #999; }
+  .side { width: 80px; flex-shrink: 0; background: #cfe3d2; }
+  .main { background: #f4b8ad; min-width: 0; }
+  p { margin: 0; overflow-wrap: anywhere; }
+</template>
+<template data-preset="Truncate">
+  .row { display: flex; gap: 8px; width: 280px; border: 2px dashed #999; }
+  .side { width: 80px; flex-shrink: 0; background: #cfe3d2; }
+  .main { background: #f4b8ad; min-width: 0; }
+  p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</template>
+</div>
+
+<p>Look closely at the <strong>min-width: 0</strong> preset. The <em>box</em> now fits the row, but the <em>text</em> still spills out of it. These are two separate problems:</p>
+<ol>
+  <li><strong>The box won't shrink.</strong> Fix: <code>min-w-0</code> on the flex item.</li>
+  <li><strong>The text won't break.</strong> Fix: let it wrap (<code>overflow-wrap: anywhere</code>, Tailwind <code>wrap-anywhere</code>), or cut it off with an ellipsis (<code>truncate</code>).<span class="sidenote"><code>truncate</code> on a flex item's text only works once the item can shrink, so it's almost always paired with <code>min-w-0</code>. If your Tailwind version lacks <code>wrap-anywhere</code>, use the arbitrary property <code>[overflow-wrap:anywhere]</code>.</span></li>
+</ol>
+
+<div class="callout">
+  <span class="label">In Tailwind</span>
+<pre>&lt;div class="flex gap-2"&gt;
+  &lt;aside class="w-20 shrink-0"&gt;…&lt;/aside&gt;
+  &lt;div class="min-w-0 grow"&gt;          &lt;!-- allow shrinking, fill the rest --&gt;
+    &lt;p class="truncate"&gt;…&lt;/p&gt;        &lt;!-- or wrap-anywhere --&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+  <p>Remember <code>min-w-0 grow</code>. It's the “main column” pattern you'll use in cards, chat bubbles, table cells and nav bars all through P1–P3.</p>
+</div>
+
+<hr>
+
+<h2>Check yourself</h2>
+<p>Questions 6 and 7 bring back earlier material on purpose. Mixing older topics in is what makes them stick.</p>
+
+<section class="quiz" data-quiz>
+  <div class="q" data-answer="2">
+    <p class="prompt">A heading reads “Responsive design is hard” and has <code>width: min-content</code>. How wide is it?</p>
+    <button class="opt">The width of its parent</button>
+    <button class="opt">The longest single word's width</button>
+    <button class="opt">All words on one line</button>
+    <button class="opt">Exactly zero, it collapses fully</button>
+    <div class="explain"><p><code>min-content</code> takes every wrapping opportunity, so the box is as wide as its longest unbreakable piece, here “Responsive”.</p></div>
+  </div>
+
+  <div class="q" data-answer="4">
+    <p class="prompt">Same heading, <code>width: max-content</code>, inside a 120px-wide parent. How wide is it?</p>
+    <button class="opt">The width of its parent</button>
+    <button class="opt">The longest single word's width</button>
+    <button class="opt">Exactly zero, it collapses fully</button>
+    <button class="opt">All words on one line</button>
+    <div class="explain"><p><code>max-content</code> never wraps, even if that overflows the parent. Use it on purpose (e.g. a nav that must stay on one line), not by accident.</p></div>
+  </div>
+
+  <div class="q" data-answer="3">
+    <p class="prompt">A box has <code>width: fit-content</code>. Its min-content is 90px, its max-content is 600px, and the parent offers 320px. How wide is it?</p>
+    <button class="opt">600px, overflowing the parent box</button>
+    <button class="opt">90px, wrapping after every word</button>
+    <button class="opt">320px, filling the available space</button>
+    <button class="opt">0px, until the content loads</button>
+    <div class="explain"><p>fit-content clamps the available space between min-content and max-content. 320 lies between 90 and 600, so the box is 320px.</p></div>
+  </div>
+
+  <div class="q" data-answer="1">
+    <p class="prompt">A flex row holds <code>&lt;aside class="w-64 shrink-0"&gt;</code> and a main column containing a long URL. At 375px the page scrolls sideways. What's the root cause?</p>
+    <button class="opt">Flex items won't shrink below min-content</button>
+    <button class="opt">The URL has a fixed width</button>
+    <button class="opt">Flexbox ignores overflow on all items</button>
+    <button class="opt">The aside always takes half width</button>
+    <div class="explain"><p>A flex item's default <code>min-width: auto</code> stops it from shrinking below its min-content, and the URL makes the min-content very wide.</p></div>
+  </div>
+
+  <div class="q" data-answer="3">
+    <p class="prompt">Which Tailwind class on the <em>main column</em> lets it shrink past its content?</p>
+    <button class="opt"><code>w-full</code></button>
+    <button class="opt"><code>shrink-0</code></button>
+    <button class="opt"><code>min-w-0</code></button>
+    <button class="opt"><code>grow</code></button>
+    <div class="explain"><p><code>min-w-0</code> replaces the automatic minimum. <code>shrink-0</code> does the opposite, and <code>grow</code>/<code>w-full</code> affect growing, not the minimum.</p></div>
+  </div>
+
+  <div class="q" data-answer="4">
+    <p class="prompt">From your Filter experiment: the <code>ul</code> is <code>flex</code>. Only the first <code>&lt;a&gt;</code> is <code>inline-block p-2</code>, so the first <code>li</code> is taller. The text in the other <code>li</code>s now sits higher than the first one's. Why?</p>
+    <button class="opt">The other items lose their padding</button>
+    <button class="opt">Flexbox centres only the tallest item</button>
+    <button class="opt">Inline-block lifts its siblings upward slightly</button>
+    <button class="opt">Siblings stretch; their text stays top</button>
+    <div class="explain"><p>The default <code>align-items</code> stretches every <code>li</code> to the tallest one's height. Inside each stretched <code>li</code>, Flow starts the text at the top, while the first one's text is pushed down by its 8px padding. Fix the mismatch with <code>items-center</code> on the <code>ul</code>, or give every link the same <code>block p-2</code>. See <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/align-items">MDN: align-items</a>.</p></div>
+  </div>
+
+  <div class="q" data-answer="1">
+    <p class="prompt">An <code>&lt;a&gt;</code> sits inside an <code>&lt;li&gt;</code>, which is a child of a <code>flex</code> <code>&lt;ul&gt;</code>. Which algorithm lays out the <code>&lt;a&gt;</code>?</p>
+    <button class="opt">Flow, set by the li's display</button>
+    <button class="opt">Flexbox, inherited from the ul element</button>
+    <button class="opt">Grid, because lists create implicit tracks</button>
+    <button class="opt">Positioned, because links default to absolute</button>
+    <div class="explain"><p>Flexbox only lays out <strong>direct children</strong> (the <code>li</code>s). Each <code>li</code> is a block box whose children are in Flow. This is why your <code>&lt;a class="block"&gt;</code> didn't break onto a new line: it's the only child of its own <code>li</code>.</p></div>
+  </div>
+</section>
+
+<details class="reveal">
+  <summary>Retrieval prompt: answer out loud, then open</summary>
+  <p>Define min-content, max-content and fit-content in one phrase each. Then explain why a flex item refuses to shrink, and the two-part fix.</p>
+  <p><em>Answer:</em> min-content is the longest unbreakable piece; max-content is everything on one line; fit-content is the available space clamped between those two. A flex item's automatic minimum is its min-content. Fix 1: <code>min-w-0</code> so the box can shrink. Fix 2: <code>wrap-anywhere</code> or <code>truncate</code> so the text fits the box.</p>
+</details>
+
+<div class="callout portfolio">
+  <span class="label">Portfolio step: start P1 (≈ 2 h this week)</span>
+  <ol>
+    <li><strong>Pick P1's subject</strong>: a fictional business that needs an image-heavy marketing site (a coffee roaster, an architecture studio, a bike shop…). Tell me your choice. Lesson 0003 (responsive images) will use your real images.</li>
+    <li>Create the Next.js + Tailwind project and push it to a new GitHub repo.</li>
+    <li>Build the <strong>site header</strong>: logo on the left, your Filter-style nav on the right, the brand name as a <code>w-fit</code> heading with an underline or highlight.</li>
+    <li>In DevTools, set the viewport to <strong>320px</strong>. Make the header survive it with no horizontal scroll, using <code>min-w-0</code>, wrapping or truncation where needed. Then write one sentence on which fix you chose and why.</li>
+  </ol>
+</div>
+
+<div class="callout">
+  <span class="label">Primary source (read this next)</span>
+  <p><a href="https://ishadeed.com/article/intrinsic-sizing-in-css/">Ahmad Shadeed: “Intrinsic Sizing in CSS”</a>. A practical, demo-heavy tour of min-content, max-content and fit-content, with real UI use cases.</p>
+</div>
+
+<div class="callout">
+  <span class="label">Stuck? Ask me</span>
+  <p>Paste any layout that overflows at 320px and I'll help you trace it to the box that won't shrink. I'm your teacher for this course, so ask about anything that's unclear.</p>
+</div>
+
+<nav class="lesson-nav">
+  <a href="0001-css-layout-algorithms.html">← 0001 Layout algorithms</a>
+  <a href="../reference/intrinsic-sizing.html">Reference sheet: Intrinsic sizing</a>
+  <a href="../reference/glossary.html">Glossary</a>
+</nav>
+
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/playground.js"></script>
+</body>
+</html>
